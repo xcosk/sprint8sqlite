@@ -3,16 +3,15 @@ package main
 import (
 	"database/sql"
 	"fmt"
-	"log"
 	"time"
 
 	_ "modernc.org/sqlite"
 )
 
 const (
-	ParcelStatusRegistered = "registered" //зарегистрирована
-	ParcelStatusSent       = "sent"       //отправлена
-	ParcelStatusDelivered  = "delivered"  //доставлена
+	ParcelStatusRegistered = "registered"
+	ParcelStatusSent       = "sent"
+	ParcelStatusDelivered  = "delivered"
 )
 
 type Parcel struct {
@@ -101,9 +100,11 @@ func main() {
 	// настройте подключение к БД
 	db, err := sql.Open("sqlite", "tracker.db")
 	if err != nil {
-		log.Fatal(err)
+		fmt.Println(err)
+		return
 	}
 	defer db.Close()
+
 	store := NewParcelStore(db) // создайте объект ParcelStore функцией NewParcelStore
 	service := NewParcelService(store)
 
@@ -142,7 +143,7 @@ func main() {
 	err = service.Delete(p.Number)
 	if err != nil {
 		fmt.Println(err)
-		return
+		// продолжаем выполнение, т.к. это ожидаемая ошибка
 	}
 
 	// вывод посылок клиента
